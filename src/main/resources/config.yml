@@ -56,7 +56,7 @@ players:
 
 version:
   override: false
-  label: "Waiting for 26.2"
+  label: "Waiting for 26.3"
   protocol: -1
 
 # Optional event countdown. Example: 2026-12-31T18:00:00+03:00

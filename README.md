@@ -35,7 +35,7 @@ The ping handler never reads files, queries a database, resolves DNS, invokes Pl
 ## Requirements and installation
 
 - Java 25
-- Paper, Purpur, or Folia 26.2
+- Paper, Purpur, or Folia 26.3
 
 1. Put `mMotd-1.1.0.jar` in the server's `plugins` directory.
 2. Start the server once.

@@ -388,7 +388,7 @@ public final class MotdManager {
 
     private static Map<String, String> sampleValues() {
         return Map.ofEntries(Map.entry("online", "0"), Map.entry("max", "100"), Map.entry("tps", "20.0"),
-                Map.entry("version", "26.2"), Map.entry("time", "12:00"), Map.entry("date", "2026-09-01"),
+                Map.entry("version", "26.3"), Map.entry("time", "12:00"), Map.entry("date", "2026-09-01"),
                 Map.entry("unique_players", "0"), Map.entry("countdown", "00:00:00"),
                 Map.entry("countdown_days", "0"), Map.entry("countdown_hours", "0"),
                 Map.entry("countdown_minutes", "0"), Map.entry("countdown_seconds", "0"));

@@ -1,7 +1,7 @@
 name: mMotd
 version: ${version}
 main: io.github.miklires.mmotd.MMotd
-api-version: '26.2'
+api-version: '26.3'
 author: miklires
 description: Cached and scheduled server-list MOTDs
 folia-supported: true
