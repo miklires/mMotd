@@ -27,7 +27,7 @@ public final class MotdListener implements Listener {
         var audience = manager.recordPing(event.getAddress());
         InetSocketAddress virtualHost = event.getClient().getVirtualHost();
         String hostname = virtualHost == null ? event.getHostname() : virtualHost.getHostString();
-        var motd = manager.pick(hostname, event.getClient().getProtocolVersion(), audience);
+        var motd = state.pick(hostname, event.getClient().getProtocolVersion(), audience);
         event.motd(motd.line1().append(Component.newline()).append(motd.line2()));
         if (motd.icon() != null) event.setServerIcon(motd.icon());
         event.setMaxPlayers(state.max());

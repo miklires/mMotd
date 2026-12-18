@@ -77,8 +77,8 @@ public final class MotdManager {
         for (Map<?, ?> raw : rawEntries) {
             try {
                 MotdTemplate template = loadTemplate(raw);
-                if (!ids.add(template.id())) throw new IllegalArgumentException("duplicate id: " + template.id());
                 validateTemplate(template);
+                if (!ids.add(template.id())) throw new IllegalArgumentException("duplicate id: " + template.id());
                 loaded.add(template);
             } catch (RuntimeException error) {
                 skipped++;
@@ -243,27 +243,26 @@ public final class MotdManager {
         addCountdown(common, cfg.countdownTarget(), now.toInstant());
 
         List<MotdTemplate> selected;
+        List<RenderedMotd> scheduled = List.of();
+        boolean showWhitelist = cfg.whitelistMotdEnabled() && plugin.getServer().hasWhitelist();
         if (cfg.maintenance()) selected = List.of(cfg.maintenanceTemplate());
-        else if (cfg.whitelistMotdEnabled() && plugin.getServer().hasWhitelist()) selected = List.of(cfg.whitelistTemplate());
-        else selected = scheduledTemplates(cfg, now.toLocalDateTime());
+        else if (showWhitelist) selected = List.of(cfg.whitelistTemplate());
+        else selected = cfg.templates();
         List<RenderedMotd> rendered = selected.stream().map(template -> render(template, common)).toList();
         if (rendered.isEmpty()) throw new IllegalStateException("rendered MOTD cache is empty");
+        if (!cfg.maintenance() && !showWhitelist) {
+            var byId = new HashMap<String, RenderedMotd>();
+            for (RenderedMotd entry : rendered) byId.put(entry.id(), entry);
+            scheduled = cfg.schedule().stream().filter(window -> window.matches(now.toLocalDateTime()))
+                    .map(window -> byId.get(window.entryId())).filter(Objects::nonNull).distinct().toList();
+        }
 
         List<Component> hover = new ArrayList<>();
         if (cfg.hoverEnabled()) {
             for (String line : cfg.hoverLines()) hover.add(MM.deserialize(Placeholders.apply(line, common)));
         }
-        return new State(rendered, List.copyOf(hover), hidden, online, max, cfg.overrideVersion(),
+        return new State(rendered, scheduled, List.copyOf(hover), hidden, online, max, cfg.overrideVersion(),
                 cfg.versionLabel(), cfg.protocol(), cfg.maintenance(), cfg.kickMessage());
-    }
-
-    private List<MotdTemplate> scheduledTemplates(Settings cfg, LocalDateTime now) {
-        for (ScheduleWindow window : cfg.schedule()) {
-            if (window.matches(now)) {
-                for (MotdTemplate template : cfg.templates()) if (template.id().equals(window.entryId())) return List.of(template);
-            }
-        }
-        return cfg.templates();
     }
 
     private RenderedMotd render(MotdTemplate template, Map<String, String> common) {
@@ -275,8 +274,15 @@ public final class MotdManager {
     }
 
     public RenderedMotd pick(String hostname, int clientProtocol, Audience audience) {
-        List<RenderedMotd> entries = state.entries();
+        return state.pick(hostname, clientProtocol, audience);
+    }
+
+    private static RenderedMotd pick(State current, String hostname, int clientProtocol, Audience audience) {
         String host = HostMatcher.normalize(hostname);
+        for (RenderedMotd entry : current.scheduled()) {
+            if (matches(entry, host, clientProtocol, audience, false, false)) return entry;
+        }
+        List<RenderedMotd> entries = current.entries();
         boolean specificHost = entries.stream().anyMatch(entry -> !entry.hosts().isEmpty()
                 && matches(entry, host, clientProtocol, audience, false, false));
         boolean specificAudience = audience != Audience.ANY && entries.stream().anyMatch(entry ->
@@ -293,7 +299,7 @@ public final class MotdManager {
         return entries.getFirst();
     }
 
-    private boolean matches(RenderedMotd entry, String host, int protocol, Audience audience,
+    private static boolean matches(RenderedMotd entry, String host, int protocol, Audience audience,
                             boolean requireSpecificHost, boolean requireSpecificAudience) {
         if (requireSpecificHost && entry.hosts().isEmpty()) return false;
         if (!HostMatcher.matches(entry.hosts(), host)) return false;
@@ -399,12 +405,17 @@ public final class MotdManager {
     public record RenderedMotd(String id, Component line1, Component line2, CachedServerIcon icon,
                                List<String> hosts, int minimumProtocol, int maximumProtocol,
                                int weight, Audience audience) {}
-    public record State(List<RenderedMotd> entries, List<Component> hover, boolean hidePlayers, int online, int max,
+    public record State(List<RenderedMotd> entries, List<RenderedMotd> scheduled, List<Component> hover,
+                        boolean hidePlayers, int online, int max,
                         boolean overrideVersion, String versionLabel, int protocol, boolean maintenance,
                         Component kickMessage) {
+        public RenderedMotd pick(String hostname, int protocol, Audience audience) {
+            return MotdManager.pick(this, hostname, protocol, audience);
+        }
+
         static State empty() {
             return new State(List.of(new RenderedMotd("fallback", Component.text("Server"), Component.empty(), null,
-                    List.of(), -1, -1, 1, Audience.ANY)), List.of(), false, 0, 0,
+                    List.of(), -1, -1, 1, Audience.ANY)), List.of(), List.of(), false, 0, 0,
                     false, "", -1, false, Component.text("Maintenance"));
         }
     }
