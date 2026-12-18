@@ -5,7 +5,6 @@ import io.github.miklires.mmotd.listener.MotdListener;
 import io.github.miklires.mmotd.update.UpdateChecker;
 import io.github.miklires.mmotd.util.MessageBundle;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
-import org.bstats.bukkit.Metrics;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class MMotd extends JavaPlugin {
@@ -36,9 +35,6 @@ public final class MMotd extends JavaPlugin {
         }
         long refreshTicks = Math.max(20L, Math.min(1_200L, getConfig().getLong("cache.refresh-ticks", 20L)));
         refreshTask = getServer().getGlobalRegionScheduler().runAtFixedRate(this, task -> manager.refresh(), refreshTicks, refreshTicks);
-        if (getConfig().getBoolean("metrics.enabled", true) && getConfig().getInt("metrics.bstats-id", 0) > 0) {
-            new Metrics(this, getConfig().getInt("metrics.bstats-id"));
-        }
         if (getConfig().getBoolean("updates.enabled", true)) {
             UpdateChecker.checkAsync(this, getConfig().getString("updates.modrinth-project-id", ""));
         }

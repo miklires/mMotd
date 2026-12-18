@@ -11,7 +11,6 @@
     <a href="https://discord.gg/pes25cnWKy"><img alt="Discord" src="https://tr7zw.github.io/uikit/social_buttons_icon/Discord-Button-64.png"></a>
   </p>
   <p>
-    <a href="https://bstats.org/plugin/bukkit/mMotd/33358"><img alt="bStats" src="https://img.shields.io/badge/bStats-33358-2F9BE6?style=for-the-badge"></a>
     <a href="https://github.com/miklires/mMotd/releases"><img alt="Release" src="https://img.shields.io/github/v/release/miklires/mMotd?style=for-the-badge"></a>
     <img alt="Java 25" src="https://img.shields.io/badge/Java-25-5382A1?style=for-the-badge">
   </p>
@@ -98,11 +97,10 @@ Configuration input is bounded: entries, schedules, hover lines, text length, we
 
 `mmotd.admin` grants every command permission and `mmotd.maintenance.bypass`.
 
-## Local analytics and telemetry
+## Local analytics and update checks
 
-Local ping analytics are disabled by default. When enabled, client addresses are immediately transformed into salted SHA-256 hashes, retained only in memory, bounded by `analytics.max-unique-addresses`, and removed after `analytics.address-ttl-minutes`. Raw addresses and hashes are never persisted or sent externally. Restarting the server resets the salt and all local statistics.
+Local ping analytics are disabled by default. When enabled, client addresses are immediately transformed into salted SHA-256 hashes, retained only in memory, bounded by `analytics.max-unique-addresses`, and removed after `analytics.address-ttl-minutes`. Raw addresses and hashes are never persisted or sent externally. Restarting the server resets the salt and all local statistics. The plugin does not send analytics to external services.
 
-mMotd separately uses anonymous [bStats metrics](https://bstats.org/plugin/bukkit/mMotd/33358). No IP addresses, hashes, MOTD text, hostnames, or player identifiers are collected. Disable bStats with `metrics.enabled: false`.
 
 The update checker only reads public Modrinth version metadata. It never downloads or replaces JAR files and can be disabled with `updates.enabled: false`.
 

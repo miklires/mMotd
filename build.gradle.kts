@@ -22,7 +22,6 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.277-stable")
-    implementation("org.bstats:bstats-bukkit:3.1.0")
     testImplementation("io.papermc.paper:paper-api:26.3.build.277-stable")
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -34,7 +33,6 @@ tasks {
     shadowJar {
         archiveClassifier.set("")
         archiveFileName.set("mMotd-${project.version}.jar")
-        relocate("org.bstats", "io.github.miklires.mmotd.libs.bstats")
     }
     build { dependsOn(shadowJar) }
     processResources {

@@ -75,10 +75,6 @@ analytics:
   address-ttl-minutes: 1440
   max-unique-addresses: 10000
 
-metrics:
-  enabled: true
-  bstats-id: 33358
-
 updates:
   enabled: true
   modrinth-project-id: "mmotd"
